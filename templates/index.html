@@ -3,70 +3,173 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OsteoVision - Osteoporosis Detection</title>
-    <!-- Bootstrap CSS -->
+    <title>OsteoVision - Dashboard</title>
+    <!-- Fonts & Bootstrap -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
-            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(10, 15, 20, 0.65), rgba(15, 20, 25, 0.65)), url("{{ url_for('static', filename='background.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            color: #e2e8f0;
         }
-        .result-card {
-            margin-top: 20px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        .navbar-custom {
+            background: rgba(20, 24, 30, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .brand-text {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .glass-card {
+            background: rgba(30, 36, 45, 0.8);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(12px);
+        }
+        .glass-card:hover {
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+        .upload-section {
+            border: 2px dashed #4a5568;
+            background-color: rgba(26, 32, 44, 0.6);
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            cursor: pointer;
+        }
+        .upload-section:hover {
+            border-color: #3b82f6;
+            background-color: rgba(26, 32, 44, 0.8);
+        }
+        .custom-file-input {
+            width: 100%;
+            padding: 10px;
+            background: #2d3748;
+            color: #e2e8f0;
+            border-radius: 10px;
+            border: 1px solid #4a5568;
+            margin-top: 1rem;
+        }
+        .custom-file-input::file-selector-button {
+            background-color: #4a5568;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            margin-right: 10px;
+        }
+        .btn-analyze {
+            border-radius: 12px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
         }
         .img-preview {
-            max-width: 100%;
-            height: auto;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            margin-bottom: 10px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
         }
-        .confidence-bar {
-            height: 20px;
-            border-radius: 10px;
+        .img-preview:hover {
+            transform: scale(1.03);
+        }
+        .progress {
+            border-radius: 50px;
+            background-color: #2d3748;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .diagnostic-badge {
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+        }
+        .result-title {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: #a0aec0;
+        }
+        .text-muted {
+            color: #a0aec0 !important;
+        }
+        .bg-light { /* Override standard bootstrap for nav tag */
+            background-color: transparent !important;
         }
     </style>
 </head>
 <body>
 
-<!-- Secure Navbar -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4 shadow-sm">
-  <div class="container">
-    <span class="navbar-brand mb-0 h1 text-primary">OsteoVision Portal</span>
-    <div class="d-flex">
-        <span class="navbar-text me-3 fw-bold text-dark">Logged in as: Doctor</span>
-        <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+<!-- Modern Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+  <div class="container py-2">
+    <span class="navbar-brand mb-0 h4 brand-text">
+        <span class="text-primary">Osteo</span>Vision<span class="text-primary">.</span>
+    </span>
+    <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center me-3 rounded-pill px-3 py-1" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.05);">
+            <span class="stat-label me-2 mb-0 mt-1">MD Auth:</span>
+            <span class="fw-bold text-white small">Doctor_01</span>
+        </div>
+        <a href="/logout" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-medium">Secure Logout</a>
     </div>
   </div>
 </nav>
 
-<div class="container">
-    <div class="row text-center mb-4">
+<div class="container py-5">
+    
+    <div class="row text-center mb-5">
         <div class="col">
-            <h1 class="display-4 text-primary">OsteoVision</h1>
-            <p class="lead">AI-Powered Osteoporosis Detection from Spine X-Rays</p>
+            <h1 class="display-6 brand-text mb-3">Spinal Radiograph AI Analysis</h1>
+            <p class="text-muted">Upload a lumbar spine X-ray to securely run the automated deep learning diagnostic pipeline.</p>
         </div>
     </div>
 
-    <!-- Upload Form -->
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card p-4 shadow-sm">
+    <!-- Upload Interface -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-7 border-0">
+            <div class="glass-card p-4 p-md-5">
                 <form action="/predict" method="POST" enctype="multipart/form-data">
-                    <div class="mb-3">
-                        <label for="file" class="form-label">Upload X-Ray Image (JPG, PNG)</label>
-                        <input class="form-control" type="file" id="file" name="file" required>
+                    <div class="upload-section mb-4">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" class="mb-3 text-primary" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <h5 class="fw-bold text-white mb-1">Select Radiograph</h5>
+                        <p class="text-muted small mb-0">Supports high-res JPG & PNG files</p>
+                        <input class="custom-file-input form-control shadow-sm" type="file" id="file" name="file" required>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Analyze Image</button>
+                    <button type="submit" class="btn btn-primary w-100 btn-analyze text-white text-uppercase tracking-wider">Execute Deep Learning Pipeline</button>
                 </form>
                 
-                <!-- Flash Messages -->
                 {% with messages = get_flashed_messages() %}
                   {% if messages %}
-                    <div class="mt-3">
+                    <div class="mt-4">
                     {% for message in messages %}
-                      <div class="alert alert-danger" role="alert">
-                        {{ message }}
+                      <div class="alert alert-danger rounded-3 border-0 bg-danger text-white shadow-sm" role="alert">
+                        <strong>Error:</strong> {{ message }}
                       </div>
                     {% endfor %}
                     </div>
@@ -76,47 +179,83 @@
         </div>
     </div>
 
-    <!-- Results Section -->
+    <!-- Diagnostic Results -->
     {% if results %}
-    <div class="row justify-content-center mt-5">
+    <div class="row justify-content-center">
         <div class="col-lg-10">
-            <div class="card result-card">
-                <div class="card-header bg-primary text-white">
-                    <h3 class="card-title mb-0">Analysis Results</h3>
+            <div class="glass-card overflow-hidden">
+                <div class="p-4 d-flex justify-content-between align-items-center" style="background: rgba(37, 99, 235, 0.2); border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <h5 class="mb-0 fw-bold text-white">Diagnostic Report</h5>
+                    <span class="badge bg-primary text-white rounded-pill px-3 py-2 fw-bold shadow-sm">ID: {{ results['original_filename'] }}</span>
                 </div>
-                <div class="card-body text-center">
-                    <h2 class="text-uppercase text-dark">{{ results['prediction'] }}</h2>
-                    <h4 class="text-muted">Confidence: {{ results['confidence'] }}%</h4>
-                    
-                    <div class="progress mt-3 mb-4" style="height: 25px;">
-                        <div class="progress-bar progress-bar-striped progress-bar-animated 
-                            {% if results['prediction'] == 'osteoporosis' %} bg-danger 
-                            {% elif results['prediction'] == 'osteopenia' %} bg-warning 
-                            {% else %} bg-success {% endif %}" 
-                            role="progressbar" style="width: {{ results['confidence'] }}%;" 
-                            aria-valuenow="{{ results['confidence'] }}" aria-valuemin="0" aria-valuemax="100">
-                            {{ results['confidence'] }}%
+                
+                <div class="p-4 p-md-5">
+                    <!-- Top Level Result -->
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-6 text-center text-md-start mb-4 mb-md-0" style="border-right: 1px solid rgba(255,255,255,0.1);">
+                            <p class="stat-label mb-1">Primary Classification</p>
+                            <h1 class="result-title text-uppercase mb-3">{{ results['prediction'] }}</h1>
+                            <span class="diagnostic-badge shadow-sm
+                                {% if results['prediction'] == 'osteoporosis' %} bg-danger text-white
+                                {% elif results['prediction'] == 'osteopenia' %} bg-warning text-dark
+                                {% else %} bg-success text-white {% endif %}">
+                                Detected with {{ results['confidence'] }}% Confidence
+                            </span>
+                        </div>
+                        
+                        <div class="col-md-6 ps-md-4">
+                            <p class="stat-label mb-3">Model Activation Profile</p>
+                            {% for class_name, score in results['probabilities'].items() %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-white fw-medium small text-capitalize">{{ class_name }}</span>
+                                    <span class="text-muted small fw-bold">{{ score }}%</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar 
+                                        {% if class_name == 'osteoporosis' %} bg-danger 
+                                        {% elif class_name == 'osteopenia' %} bg-warning 
+                                        {% else %} bg-success {% endif %}" 
+                                        role="progressbar" style="width: {{ score }}%;"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
 
-                    <div class="row mt-5">
-                        <h4 class="mb-3">Process Visualization</h4>
-                        <div class="col-md-3">
-                            <p class="fw-bold">Original Image</p>
-                            <img src="{{ url_for('static', filename='uploads/' + results['original_filename']) }}" class="img-preview" alt="Original Upload">
+                    <hr class="mt-5 mb-5" style="border-color: rgba(255,255,255,0.1);">
+
+                    <!-- Visual Breakdown -->
+                    <div class="row mt-4">
+                        <div class="col-12 text-center mb-4">
+                            <h5 class="fw-bold text-white mb-1">Pipeline Telemetry & Explainability</h5>
+                            <p class="text-muted small">Visual evidence generated during the prediction sequence.</p>
                         </div>
-                        <div class="col-md-3">
-                            <p class="fw-bold">ROI Extracted</p>
-                            <img src="{{ url_for('static', filename='outputs/' + results['roi_filename']) }}" class="img-preview" alt="ROI Image">
+                        
+                        <div class="col-md-3 mb-4">
+                            <div class="text-center">
+                                <p class="stat-label mb-2">Source X-Ray</p>
+                                <img src="{{ url_for('static', filename='uploads/' + results['original_filename']) }}" class="img-preview" alt="Original Upload">
+                            </div>
                         </div>
-                        <div class="col-md-3">
-                            <p class="fw-bold">Preprocessed</p>
-                            <img src="{{ url_for('static', filename='outputs/' + results['processed_filename']) }}" class="img-preview" alt="Processed Image">
+                        <div class="col-md-3 mb-4">
+                            <div class="text-center">
+                                <p class="stat-label mb-2">ROI Extracted</p>
+                                <img src="{{ url_for('static', filename='outputs/' + results['roi_filename']) }}" class="img-preview" alt="ROI Image">
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="text-center">
+                                <p class="stat-label mb-2">Binary Threshold</p>
+                                <img src="{{ url_for('static', filename='outputs/' + results['processed_filename']) }}" class="img-preview" alt="Processed Image">
+                            </div>
                         </div>
                         {% if results['gradcam_filename'] %}
-                        <div class="col-md-3">
-                            <p class="fw-bold">Grad-CAM (Explainability)</p>
-                            <img src="{{ url_for('static', filename='outputs/' + results['gradcam_filename']) }}" class="img-preview" alt="Grad CAM">
+                        <div class="col-md-3 mb-4">
+                            <div class="text-center">
+                                <p class="stat-label text-primary fw-bold border-bottom border-primary d-inline-block pb-1 mb-2">Grad-CAM Map</p>
+                                <img src="{{ url_for('static', filename='outputs/' + results['gradcam_filename']) }}" class="img-preview border border-primary shadow" alt="Grad CAM">
+                            </div>
                         </div>
                         {% endif %}
                     </div>
@@ -128,7 +267,6 @@
 
 </div>
 
-<!-- Bootstrap Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
